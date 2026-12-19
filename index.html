@@ -63,7 +63,7 @@ button{font:inherit;font-weight:600;border:1px solid var(--ink);background:none;
 
 <section>
 <h2>2. Einnahmen pro Jahr im Zielbild</h2>
-<p class="mute">Bestandsprovision = Bestand × Satz. Abschluss- und Leistungsprovisionen als Jahressumme aus deinem Provisionsvergleich (bei der Provinzial inkl. Sonderprovision).</p>
+<p class="mute">Bestandsprovision = Bestand × Satz. Abschluss- und Leistungsprovisionen als Jahressumme aus dem Provisionsvergleich. Dazu Bonifikation, Verlängerungsprovision und Quali-Bonus (bei der Provinzial inkl. Sonderprovision).</p>
 <div class="g">
 <div><label for="zSach">Zielbestand Sach/Haftpfl. (€)</label><input id="zSach" inputmode="decimal"></div>
 <div><label for="zK">Zielbestand Kfz (€)</label><input id="zK" inputmode="decimal"></div>
@@ -79,6 +79,10 @@ button{font:inherit;font-weight:600;border:1px solid var(--ink);background:none;
 <div><label for="cUV">BP-Satz Concordia Unfall (%)</label><input id="cUV" inputmode="decimal"></div>
 <div><label for="apP">Abschluss + Leistung Provinzial (€/Jahr)</label><input id="apP" inputmode="decimal"></div>
 <div><label for="apC">Abschluss + Leistung Concordia (€/Jahr)</label><input id="apC" inputmode="decimal"></div>
+<div><label for="bonC">Bonifikation Concordia (€/Jahr, bis 31.250 €)</label><input id="bonC" inputmode="decimal"></div>
+<div><label for="vvpB">Concordia: Beitrag, der pro Jahr um 3+ Jahre verlängert wird (€)</label><input id="vvpB" inputmode="decimal"></div>
+<div><label for="vvpS">Verlängerungsprovision (% vom Beitrag, bis 25)</label><input id="vvpS" inputmode="decimal"></div>
+<div><label for="bonP">Provinzial: Bonus / Sonstiges (€/Jahr)</label><input id="bonP" inputmode="decimal"></div>
 <div><label for="quali">Quali-Bonus Concordia</label><select id="quali"><option value="0">keiner</option><option value="22500">Generalagentur</option><option value="45000">Geschäftsstelle</option></select></div>
 </div>
 <div class="res" id="r2"></div>
@@ -105,7 +109,7 @@ button{font:inherit;font-weight:600;border:1px solid var(--ink);background:none;
 
 <script>
 {
-const D={bSach:"",qSach:"",bKfz:"",qKfz:"",nSach:"",nKfz:"",jahre:4,vorgabe:"",zSach:"",zK:"",zRS:"",zUV:"",pSach:"",cSach:"",pK:"",cK:"",pRS:"",cRS:"",pUV:"",cUV:"",apP:"",apC:"",quali:"0",aSach:"",aSachS:"",aK:"",aKS:"",cJ:"",pJ:"",provA:"",anr:false};
+const D={bSach:"",qSach:"",bKfz:"",qKfz:"",nSach:"",nKfz:"",jahre:4,vorgabe:"",zSach:"",zK:"",zRS:"",zUV:"",pSach:"",cSach:"",pK:"",cK:"",pRS:"",cRS:"",pUV:"",cUV:"",apP:"",apC:"",quali:"0",bonC:"",vvpB:"",vvpS:25,bonP:"",aSach:"",aSachS:"",aK:"",aKS:"",cJ:"",pJ:"",provA:"",anr:false};
 const KEY="concordia-rechner.v1",$=i=>document.getElementById(i);
 const eur=n=>Math.round(n).toLocaleString("de-DE")+" €";
 const num=i=>{const v=parseFloat(String($(i).value).replace(/\./g,"").replace(",","."));return isNaN(v)?0:v};
@@ -136,12 +140,14 @@ function calc(){
   let bp=0,bc=0,rows="";
   for(const [n,b,p,c] of sp){const x=num(b)*num(p)/100,y=num(b)*num(c)/100;bp+=x;bc+=y;
     rows+=`<div class="row"><span>BP ${n}</span><span>Provinzial <b>${eur(x)}</b> · Concordia <b>${eur(y)}</b></span></div>`}
-  const qb=+$("quali").value,tp=bp+num("apP"),tc=bc+num("apC")+qb,mx=Math.max(tp,tc,1),d=tc-tp;
+  const qb=+$("quali").value,vvp=num("vvpB")*num("vvpS")/100,bo=num("bonC")+vvp,tp=bp+num("apP")+num("bonP"),tc=bc+num("apC")+qb+bo,mx=Math.max(tp,tc,1),d=tc-tp;
   $("r2").innerHTML=`<div class="big">${d>=0?"Concordia":"Provinzial"} vorn: ${eur(Math.abs(d))} pro Jahr</div>
    <div style="margin-top:10px">Provinzial ${eur(tp)}</div>${bar(tp,mx,"#2e6f8e")}
    <div>Concordia ${eur(tc)}</div>${bar(tc,mx,"var(--red)")}
    ${rows}
    <div class="row"><span>Abschluss + Leistung</span><span>Provinzial <b>${eur(num("apP"))}</b> · Concordia <b>${eur(num("apC"))}</b></span></div>
+   <div class="row"><span>Bonifikation / Sonstiges</span><span>Provinzial <b>${eur(num("bonP"))}</b> · Concordia <b>${eur(num("bonC"))}</b></span></div>
+   ${vvp?`<div class="row"><span>Verlängerungsprovision Concordia</span><b>${eur(vvp)}</b></div>`:""}
    ${qb?`<div class="row"><span>Quali-Bonus (zu Beginn des Folgejahres)</span><b>${eur(qb)}</b></div>`:""}`;
 
   // 3 Ausgleich
