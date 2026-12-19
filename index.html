@@ -17,6 +17,7 @@ h1{font-size:clamp(28px,6vw,40px);line-height:1.08;margin:8px 0 6px;font-weight:
 h2{font-size:21px;margin:0 0 4px}
 .mute{color:var(--mute);font-size:14px}
 input,select{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input[readonly]{opacity:.7}
 input:focus,select:focus,button:focus{outline:2px solid var(--slate);outline-offset:1px}
 label{display:block;font-size:14px;color:var(--mute);margin-bottom:3px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
@@ -104,6 +105,7 @@ button{font:inherit;font-weight:600;border:1px solid var(--ink);background:none;
 <section>
 <h2>4. Ausgleichsanspruch am Ende</h2>
 <p class="mute">Nach den Concordia-Grundsätzen: Sach = Ø BP × 50 % × Faktor, Kfz = Ø BP × 25 % × Faktor. Der Faktor hängt von den Jahren bei der Concordia ab – Faktor 6 gibt es erst ab dem 20. Jahr.</p>
+<p><label class="chk"><input type="checkbox" id="kop"> Bestände aus Teil 1 übernehmen (mitgenommener Bestand + Neugeschäft)</label></p>
 <div class="g">
 <div><label for="aSach">Sach-Bestand bei Concordia am Ende (€)</label><input id="aSach" inputmode="decimal"></div>
 <div><label for="aSachS">BP-Satz Sach (%)</label><input id="aSachS" inputmode="decimal"></div>
@@ -122,7 +124,7 @@ button{font:inherit;font-weight:600;border:1px solid var(--ink);background:none;
 
 <script>
 {
-const D={bSach:"",qSach:"",bKfz:"",qKfz:"",nSach:"",nKfz:"",jahre:4,vorgabe:"",zSach:"",zK:"",zRS:"",zUV:"",pSach:"",cSach:"",pK:"",cK:"",pRS:"",cRS:"",pUV:"",cUV:"",apP:"",apC:"",quali:"0",bonC:"",vvpB:"",vvpS:25,bonP:"",garM:"",garJ:"",zuM:"",zuJ:"",apZ:"",aSach:"",aSachS:"",aK:"",aKS:"",cJ:"",pJ:"",provA:"",anr:false};
+const D={bSach:"",qSach:"",bKfz:"",qKfz:"",nSach:"",nKfz:"",jahre:4,vorgabe:"",zSach:"",zK:"",zRS:"",zUV:"",pSach:"",cSach:"",pK:"",cK:"",pRS:"",cRS:"",pUV:"",cUV:"",apP:"",apC:"",quali:"0",bonC:"",vvpB:"",vvpS:25,bonP:"",garM:"",garJ:"",zuM:"",zuJ:"",apZ:"",aSach:"",aSachS:"",aK:"",aKS:"",cJ:"",pJ:"",provA:"",anr:false,kop:true};
 const KEY="concordia-rechner.v1",$=i=>document.getElementById(i);
 const eur=n=>Math.round(n).toLocaleString("de-DE")+" €";
 const num=i=>{const v=parseFloat(String($(i).value).replace(/\./g,"").replace(",","."));return isNaN(v)?0:v};
@@ -175,6 +177,9 @@ function calc(){
    <div class="row"><span>Unterschied</span><b>${d4>=0?"+":"−"}${eur(Math.abs(d4))} für ${d4>=0?"Concordia":"Provinzial"}</b></div>${yr}`:`<div class="mute">Trag Garantie und Zuschuss ein.</div>`;
 
   // Ausgleich
+  const kop=$("kop").checked;
+  $("aSach").readOnly=$("aK").readOnly=kop;
+  if(kop){$("aSach").value=Math.round(num("bSach")*num("qSach")/100+num("nSach")*num("jahre"));$("aK").value=Math.round(num("bKfz")*num("qKfz")/100+num("nKfz")*num("jahre"))}
   const j=num("cJ")+($("anr").checked?num("pJ"):0);
   const fs=fSach(j),fk=fKfz(j);
   const as=num("aSach")*num("aSachS")/100*.5*fs, ak=num("aK")*num("aKS")/100*.25*fk, at=as+ak;
