@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concordia-Rechner</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#e3120b">
+<meta name="claude:search" content="Ein Rechner zum Vergleich eines Agenturwechsels zwischen zwei Versicherern. Man trägt Bestände, Mitnahmequoten, Provisionssätze und Jahre ein und sieht Garantievorgaben, Einnahmen pro Jahr und den Ausgleichsanspruch nebeneinander. Schlichte Zahlenseite mit Eingabefeldern und Balken.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#5b6670,#9aabb5);--panel:light-dark(#e3ecf0,#1a262d);--line:light-dark(#cfdbe1,#2a3a43);--red:#e3120b;--slate:light-dark(#2e6f8e,#6fb3d2);--ok:light-dark(#1f7a45,#5cc489);--bad:light-dark(#b3261e,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{max-width:1000px;margin:0 auto;padding:0 16px 48px}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.08;margin:8px 0 6px;font-weight:800}
+h2{font-size:21px;margin:0 0 4px}
+.mute{color:var(--mute);font-size:14px}
+input,select{font:inherit;font-size:16px;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+input:focus,select:focus,button:focus{outline:2px solid var(--slate);outline-offset:1px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:3px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+section{border-top:3px solid var(--ink);padding:18px 0 8px;margin-top:22px}
+.big{font-size:clamp(26px,6vw,36px);font-weight:800;line-height:1.1}
+.res{background:var(--panel);border-radius:12px;padding:16px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.bar{height:22px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%}
+.chk{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--ink)}
+.chk input{width:22px;min-height:22px}
+button{font:inherit;font-weight:600;border:1px solid var(--ink);background:none;color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:13px;font-weight:700;color:#fff}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--red);color:#fff;padding:14px 16px 18px}
+.top div{max-width:1000px;margin:0 auto}
+.top b{font-size:14px;letter-spacing:.2px}
+</style>
+<div class="top"><div><b>Agenturwechsel Provinzial → Concordia</b></div></div>
+<main>
+<h1>Lohnt sich der Wechsel?</h1>
+<p class="mute">Trag deine Zahlen einmal ein – sie bleiben nur auf diesem Gerät gespeichert, nicht im Internet. Alles rechnet sofort neu.</p>
+<button id="reset" type="button">Alle Eingaben löschen</button>
+
+<section>
+<h2>1. Garantie: Schaffe ich die Vorgaben?</h2>
+<p class="mute">Gezählt wird die Summe der Nettoproduktion – egal aus welcher Sparte. Bis 10 % unter der Vorgabe gilt als toleriert.</p>
+<div class="g">
+<div><label for="bSach">Dein Sach/H/U/RS-Bestand heute (€)</label><input id="bSach" inputmode="decimal"></div>
+<div><label for="qSach">Davon gehen mit (%)</label><input id="qSach" inputmode="decimal"></div>
+<div><label for="bKfz">Dein Kfz-Bestand heute (€)</label><input id="bKfz" inputmode="decimal"></div>
+<div><label for="qKfz">Davon gehen mit (%)</label><input id="qKfz" inputmode="decimal"></div>
+<div><label for="nSach">Neugeschäft Sach pro Jahr (€)</label><input id="nSach" inputmode="decimal"></div>
+<div><label for="nKfz">Neugeschäft Kfz pro Jahr (€)</label><input id="nKfz" inputmode="decimal"></div>
+<div><label for="jahre">Jahre in Phase 1</label><input id="jahre" inputmode="decimal"></div>
+<div><label for="vorgabe">Vorgabe Phase 1 gesamt (€)</label><input id="vorgabe" inputmode="decimal"></div>
+</div>
+<div class="res" id="r1"></div>
+</section>
+
+<section>
+<h2>2. Einnahmen pro Jahr im Zielbild</h2>
+<p class="mute">Bestandsprovision = Bestand × Satz. Abschluss- und Leistungsprovisionen als Jahressumme aus deinem Provisionsvergleich (bei der Provinzial inkl. Sonderprovision).</p>
+<div class="g">
+<div><label for="zSach">Zielbestand Sach/Haftpfl. (€)</label><input id="zSach" inputmode="decimal"></div>
+<div><label for="zK">Zielbestand Kfz (€)</label><input id="zK" inputmode="decimal"></div>
+<div><label for="zRS">Zielbestand RS (€)</label><input id="zRS" inputmode="decimal"></div>
+<div><label for="zUV">Zielbestand Unfall (€)</label><input id="zUV" inputmode="decimal"></div>
+<div><label for="pSach">BP-Satz Provinzial Sach (%)</label><input id="pSach" inputmode="decimal"></div>
+<div><label for="cSach">BP-Satz Concordia Sach (%)</label><input id="cSach" inputmode="decimal"></div>
+<div><label for="pK">BP-Satz Provinzial Kfz (%)</label><input id="pK" inputmode="decimal"></div>
+<div><label for="cK">BP-Satz Concordia Kfz (%)</label><input id="cK" inputmode="decimal"></div>
+<div><label for="pRS">BP-Satz Provinzial RS (%)</label><input id="pRS" inputmode="decimal"></div>
+<div><label for="cRS">BP-Satz Concordia RS (%)</label><input id="cRS" inputmode="decimal"></div>
+<div><label for="pUV">BP-Satz Provinzial Unfall (%)</label><input id="pUV" inputmode="decimal"></div>
+<div><label for="cUV">BP-Satz Concordia Unfall (%)</label><input id="cUV" inputmode="decimal"></div>
+<div><label for="apP">Abschluss + Leistung Provinzial (€/Jahr)</label><input id="apP" inputmode="decimal"></div>
+<div><label for="apC">Abschluss + Leistung Concordia (€/Jahr)</label><input id="apC" inputmode="decimal"></div>
+<div><label for="quali">Quali-Bonus Concordia</label><select id="quali"><option value="0">keiner</option><option value="22500">Generalagentur</option><option value="45000">Geschäftsstelle</option></select></div>
+</div>
+<div class="res" id="r2"></div>
+</section>
+
+<section>
+<h2>3. Ausgleichsanspruch am Ende</h2>
+<p class="mute">Nach den Concordia-Grundsätzen: Sach = Ø BP × 50 % × Faktor, Kfz = Ø BP × 25 % × Faktor. Der Faktor hängt von den Jahren bei der Concordia ab – Faktor 6 gibt es erst ab dem 20. Jahr.</p>
+<div class="g">
+<div><label for="aSach">Sach-Bestand bei Concordia am Ende (€)</label><input id="aSach" inputmode="decimal"></div>
+<div><label for="aSachS">BP-Satz Sach (%)</label><input id="aSachS" inputmode="decimal"></div>
+<div><label for="aK">Kfz-Bestand bei Concordia am Ende (€)</label><input id="aK" inputmode="decimal"></div>
+<div><label for="aKS">BP-Satz Kfz (%)</label><input id="aKS" inputmode="decimal"></div>
+<div><label for="cJ">Jahre bei der Concordia</label><input id="cJ" inputmode="decimal"></div>
+<div><label for="pJ">Jahre bei der Provinzial</label><input id="pJ" inputmode="decimal"></div>
+<div><label for="provA">Ausgleich Provinzial, wenn du bleibst (€)</label><input id="provA" inputmode="decimal"></div>
+</div>
+<p><label class="chk"><input type="checkbox" id="anr"> Concordia rechnet meine Provinzial-Jahre an (muss schriftlich in den Vertrag)</label></p>
+<div class="res" id="r3"></div>
+</section>
+
+<p class="mute" style="margin-top:28px">Nur zur Orientierung, keine Rechts- oder Finanzberatung. Vor der Unterschrift von einem Anwalt für Handelsvertreterrecht oder dem BVK prüfen lassen.</p>
+</main>
+
+<script>
+{
+const D={bSach:"",qSach:"",bKfz:"",qKfz:"",nSach:"",nKfz:"",jahre:4,vorgabe:"",zSach:"",zK:"",zRS:"",zUV:"",pSach:"",cSach:"",pK:"",cK:"",pRS:"",cRS:"",pUV:"",cUV:"",apP:"",apC:"",quali:"0",aSach:"",aSachS:"",aK:"",aKS:"",cJ:"",pJ:"",provA:"",anr:false};
+const KEY="concordia-rechner.v1",$=i=>document.getElementById(i);
+const eur=n=>Math.round(n).toLocaleString("de-DE")+" €";
+const num=i=>{const v=parseFloat(String($(i).value).replace(/\./g,"").replace(",","."));return isNaN(v)?0:v};
+const fmt=v=>typeof v==="number"?String(v).replace(".",","):v;
+function load(){let s={};try{s=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  for(const k in D){const e=$(k),v=k in s?s[k]:D[k];if(e.type==="checkbox")e.checked=!!v;else e.value=fmt(v)}}
+function save(){const s={};for(const k in D){const e=$(k);s[k]=e.type==="checkbox"?e.checked:e.value}try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+const fSach=j=>j>=20?6:j>=15?4.5:j>=10?3:j>=5?2:1;
+const fKfz=j=>j>=10?2:j>=5?1.5:1;
+const bar=(v,max,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,v/max*100))}%;background:${c}"></i></div>`;
+
+function calc(){
+  // 1 Garantie
+  const mit=num("bSach")*num("qSach")/100+num("bKfz")*num("qKfz")/100;
+  const neu=(num("nSach")+num("nKfz"))*num("jahre");
+  const sum=mit+neu,vg=num("vorgabe")||1,q=sum/vg;
+  const st=q>=1?["var(--ok)","Vorgabe erreicht"]:q>=.9?["var(--slate)","Innerhalb der 10-%-Toleranz"]:["var(--bad)","Unter der Vorgabe – Garantie wird gekürzt"];
+  $("r1").innerHTML=`<div class="big">${Math.round(q*100)} % der Vorgabe</div>
+   <span class="tag" style="background:${st[0]}">${st[1]}</span>
+   ${bar(sum,Math.max(vg,sum),st[0])}
+   <div class="row"><span>Mitgenommener Bestand</span><b>${eur(mit)}</b></div>
+   <div class="row"><span>Neugeschäft über ${fmt(num("jahre"))} Jahre</span><b>${eur(neu)}</b></div>
+   <div class="row"><span>Summe</span><b>${eur(sum)}</b></div>
+   <div class="row"><span>${sum>=vg?"Polster":"Es fehlen"}</span><b>${eur(Math.abs(sum-vg))}</b></div>`;
+
+  // 2 Einnahmen
+  const sp=[["Sach/Haftpfl.","zSach","pSach","cSach"],["Kfz","zK","pK","cK"],["Rechtsschutz","zRS","pRS","cRS"],["Unfall","zUV","pUV","cUV"]];
+  let bp=0,bc=0,rows="";
+  for(const [n,b,p,c] of sp){const x=num(b)*num(p)/100,y=num(b)*num(c)/100;bp+=x;bc+=y;
+    rows+=`<div class="row"><span>BP ${n}</span><span>Provinzial <b>${eur(x)}</b> · Concordia <b>${eur(y)}</b></span></div>`}
+  const qb=+$("quali").value,tp=bp+num("apP"),tc=bc+num("apC")+qb,mx=Math.max(tp,tc,1),d=tc-tp;
+  $("r2").innerHTML=`<div class="big">${d>=0?"Concordia":"Provinzial"} vorn: ${eur(Math.abs(d))} pro Jahr</div>
+   <div style="margin-top:10px">Provinzial ${eur(tp)}</div>${bar(tp,mx,"#2e6f8e")}
+   <div>Concordia ${eur(tc)}</div>${bar(tc,mx,"var(--red)")}
+   ${rows}
+   <div class="row"><span>Abschluss + Leistung</span><span>Provinzial <b>${eur(num("apP"))}</b> · Concordia <b>${eur(num("apC"))}</b></span></div>
+   ${qb?`<div class="row"><span>Quali-Bonus (zu Beginn des Folgejahres)</span><b>${eur(qb)}</b></div>`:""}`;
+
+  // 3 Ausgleich
+  const j=num("cJ")+($("anr").checked?num("pJ"):0);
+  const fs=fSach(j),fk=fKfz(j);
+  const as=num("aSach")*num("aSachS")/100*.5*fs, ak=num("aK")*num("aKS")/100*.25*fk, at=as+ak;
+  const a6=num("aSach")*num("aSachS")/100*.5*6+num("aK")*num("aKS")/100*.25*2;
+  const pa=num("provA"),m3=Math.max(at,a6,pa,1);
+  $("r3").innerHTML=`<div class="big">${eur(at)}</div>
+   <div class="mute">bei ${fmt(j)} angerechneten Jahren · Faktor Sach ${fmt(fs)}, Kfz ${fmt(fk)}</div>
+   <div style="margin-top:10px">Concordia mit deinen Jahren ${eur(at)}</div>${bar(at,m3,"var(--red)")}
+   <div>Concordia wie im Angebot (Faktor 6) ${eur(a6)}</div>${bar(a6,m3,"var(--line)")}
+   <div>Provinzial, wenn du bleibst ${eur(pa)}</div>${bar(pa,m3,"#2e6f8e")}
+   <div class="row"><span>Davon Sach</span><b>${eur(as)}</b></div>
+   <div class="row"><span>Davon Kfz</span><b>${eur(ak)}</b></div>
+   <div class="row"><span>Faktoren Sach</span><span class="mute">1.–4. Jahr 1 · 5.–9. 2 · 10.–14. 3 · 15.–19. 4,5 · ab 20. 6</span></div>
+   <div class="row"><span>Faktoren Kfz</span><span class="mute">bis 4. Jahr 1 · 5.–9. 1,5 · ab 10. 2</span></div>`;
+}
+document.addEventListener("input",()=>{calc();save()});
+document.addEventListener("change",()=>{calc();save()});
+$("reset").addEventListener("click",()=>{try{localStorage.removeItem(KEY)}catch(e){}load();calc()});
+load();calc();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
