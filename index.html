@@ -89,7 +89,20 @@ button{font:inherit;font-weight:600;border:1px solid var(--ink);background:none;
 </section>
 
 <section>
-<h2>3. Ausgleichsanspruch am Ende</h2>
+<h2>3. Startphase: Garantie und Zuschüsse</h2>
+<p class="mute">Die Garantie ist ein Mindesteinkommen: Sie wird mit der Bestandsprovision verrechnet, die Abschlussprovisionen kommen dazu. Der Mitarbeiterzuschuss kommt obendrauf.</p>
+<div class="g">
+<div><label for="garM">Garantie pro Monat (€)</label><input id="garM" inputmode="decimal"></div>
+<div><label for="garJ">Garantie für Jahre</label><input id="garJ" inputmode="decimal"></div>
+<div><label for="zuM">Mitarbeiterzuschuss pro Monat (€)</label><input id="zuM" inputmode="decimal"></div>
+<div><label for="zuJ">Zuschuss für Jahre</label><input id="zuJ" inputmode="decimal"></div>
+<div><label for="apZ">Abschlussprovisionen Concordia in der Startphase (€/Jahr)</label><input id="apZ" inputmode="decimal"></div>
+</div>
+<div class="res" id="r4"></div>
+</section>
+
+<section>
+<h2>4. Ausgleichsanspruch am Ende</h2>
 <p class="mute">Nach den Concordia-Grundsätzen: Sach = Ø BP × 50 % × Faktor, Kfz = Ø BP × 25 % × Faktor. Der Faktor hängt von den Jahren bei der Concordia ab – Faktor 6 gibt es erst ab dem 20. Jahr.</p>
 <div class="g">
 <div><label for="aSach">Sach-Bestand bei Concordia am Ende (€)</label><input id="aSach" inputmode="decimal"></div>
@@ -109,7 +122,7 @@ button{font:inherit;font-weight:600;border:1px solid var(--ink);background:none;
 
 <script>
 {
-const D={bSach:"",qSach:"",bKfz:"",qKfz:"",nSach:"",nKfz:"",jahre:4,vorgabe:"",zSach:"",zK:"",zRS:"",zUV:"",pSach:"",cSach:"",pK:"",cK:"",pRS:"",cRS:"",pUV:"",cUV:"",apP:"",apC:"",quali:"0",bonC:"",vvpB:"",vvpS:25,bonP:"",aSach:"",aSachS:"",aK:"",aKS:"",cJ:"",pJ:"",provA:"",anr:false};
+const D={bSach:"",qSach:"",bKfz:"",qKfz:"",nSach:"",nKfz:"",jahre:4,vorgabe:"",zSach:"",zK:"",zRS:"",zUV:"",pSach:"",cSach:"",pK:"",cK:"",pRS:"",cRS:"",pUV:"",cUV:"",apP:"",apC:"",quali:"0",bonC:"",vvpB:"",vvpS:25,bonP:"",garM:"",garJ:"",zuM:"",zuJ:"",apZ:"",aSach:"",aSachS:"",aK:"",aKS:"",cJ:"",pJ:"",provA:"",anr:false};
 const KEY="concordia-rechner.v1",$=i=>document.getElementById(i);
 const eur=n=>Math.round(n).toLocaleString("de-DE")+" €";
 const num=i=>{const v=parseFloat(String($(i).value).replace(/\./g,"").replace(",","."));return isNaN(v)?0:v};
@@ -150,7 +163,18 @@ function calc(){
    ${vvp?`<div class="row"><span>Verlängerungsprovision Concordia</span><b>${eur(vvp)}</b></div>`:""}
    ${qb?`<div class="row"><span>Quali-Bonus (zu Beginn des Folgejahres)</span><b>${eur(qb)}</b></div>`:""}`;
 
-  // 3 Ausgleich
+  // Startphase
+  const gJ=num("garJ"),zJ=num("zuJ"),gY=num("garM")*12,zY=num("zuM")*12,aY=num("apZ"),yrs=Math.max(gJ,zJ);
+  let yr="",sumC=0;
+  for(let y=1;y<=yrs;y++){const v=(y<=gJ?gY+aY:0)+(y<=zJ?zY:0);sumC+=v;yr+=`<div class="row"><span>Jahr ${y}</span><span>Concordia <b>${eur(v)}</b> · Provinzial <b>${eur(tp)}</b></span></div>`}
+  const sumP=tp*yrs,d4=sumC-sumP;
+  $("r4").innerHTML=yrs?`<div class="big">${eur(gY*gJ+zY*zJ)} Garantie + Zuschuss</div>
+   <div class="mute">Garantie ${eur(gY)} im Jahr über ${fmt(gJ)} Jahre · Zuschuss ${eur(zY)} im Jahr über ${fmt(zJ)} Jahre</div>
+   <div style="margin-top:10px">Concordia, ${fmt(yrs)} Jahre zusammen ${eur(sumC)}</div>${bar(sumC,Math.max(sumC,sumP,1),"var(--red)")}
+   <div>Provinzial im gleichen Zeitraum ${eur(sumP)}</div>${bar(sumP,Math.max(sumC,sumP,1),"#2e6f8e")}
+   <div class="row"><span>Unterschied</span><b>${d4>=0?"+":"−"}${eur(Math.abs(d4))} für ${d4>=0?"Concordia":"Provinzial"}</b></div>${yr}`:`<div class="mute">Trag Garantie und Zuschuss ein.</div>`;
+
+  // Ausgleich
   const j=num("cJ")+($("anr").checked?num("pJ"):0);
   const fs=fSach(j),fk=fKfz(j);
   const as=num("aSach")*num("aSachS")/100*.5*fs, ak=num("aK")*num("aKS")/100*.25*fk, at=as+ak;
